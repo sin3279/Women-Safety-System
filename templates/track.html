@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Live location - SafeHer{% endblock %}
+{% block head %}
+<meta name="robots" content="noindex, nofollow">
+{% if share %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endif %}
+{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    {% if share %}
+    <div class="card" id="trackApp" data-url="{{ url_for('track_data', token=token) }}">
+        <div class="card-header modal-header"><h5 class="modal-title"><i class="fa-solid fa-satellite-dish"></i> <span id="trackWho">Live location</span></h5></div>
+        <div class="card-body">
+            <div id="trackSos" class="alert alert-danger d-none"></div>
+            <div id="trackMsg" class="alert alert-info">Loading location...</div>
+            <div id="map" class="map-box tall mb-2"></div>
+            <div class="small text-muted" id="trackMeta"></div>
+            <a id="trackMapsLink" class="btn btn-outline-primary btn-sm mt-2 d-none" target="_blank" rel="noopener">Open in Google Maps</a>
+            <p class="small text-muted mt-3 mb-0">This page refreshes every 10 seconds. If you cannot reach them, call <a href="tel:112">112</a>.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="card p-4 text-center"><h1 class="h4">This link is no longer active</h1><p class="text-muted mb-0">It has expired, sharing was stopped, or the link is not valid. If you are worried about someone, call <a href="tel:112">112</a>.</p></div>
+    {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+{% if share %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>{% endif %}
+{% endblock %}

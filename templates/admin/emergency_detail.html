@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, delete_form %}
+{% block title %}SOS #{{ item.id }} - Admin{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Admin Panel</div><h1 class="section-title h2">SOS #{{ item.id }} {{ status_badge(item.status) }}</h1></div>
+    {% include 'admin/_nav.html' %}
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card p-3 mb-3"><dl class="mb-0">
+                <dt>User</dt><dd><a href="{{ url_for('admin_user_detail', user_id=item.user.id) }}">{{ item.user.name }}</a> &middot; <a href="tel:{{ item.user.phone }}">{{ item.user.phone }}</a><br>{{ item.user.email }}</dd>
+                <dt>Started</dt><dd>{{ item.created_at|ist }} IST</dd><dt>Closed</dt><dd>{{ item.resolved_at|ist if item.resolved_at else '–' }}</dd>
+                <dt>Message</dt><dd>{{ item.message }}</dd>
+                <dt>Location at SOS</dt><dd class="coords">{% if item.has_location %}{{ item.latitude|coord }}, {{ item.longitude|coord }}<br><a href="{{ item.maps_url }}" target="_blank" rel="noopener">Google Maps</a>{% else %}Not available{% endif %}</dd>
+                <dt>Last handled by</dt><dd>{{ item.handled_by.name if item.handled_by else '–' }}</dd></dl></div>
+            <div class="card p-3"><h6>Update status</h6>{{ render_form(form, button_map={'submit': 'primary'}) }}
+                <p class="small text-muted mt-2 mb-0">The user sees the new status and your note in their alerts. Setting a closed status also stops any live location link for this SOS.</p></div>
+        </div>
+        <div class="col-lg-7">
+            {% if item.locations %}<div id="detailMap" class="map-box tall mb-3" data-points='{{ points|tojson }}'></div>{% else %}<div class="card p-4 text-center text-muted mb-3">No location points recorded.</div>{% endif %}
+            <div class="card p-3 mb-3"><h6>Contact notifications</h6>
+                {% if deliveries %}<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Channel</th><th>Recipient</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+                {% for n in deliveries %}<tr><td>{{ n.channel|upper }}</td><td>{{ n.recipient }}</td><td>{{ status_badge(n.status) }}</td><td class="small text-muted">{{ n.error_message or '' }}</td></tr>{% endfor %}</tbody></table></div>
+                {% else %}<p class="text-muted small mb-0">No email was sent for this SOS.</p>{% endif %}</div>
+            {{ delete_form(url_for('admin_emergency_delete', request_id=item.id), 'Delete this SOS record and its locations?', 'Delete record') }}
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>{% endblock %}

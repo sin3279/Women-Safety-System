@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'New' }} user - Admin{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Admin Panel</div><h1 class="section-title h2">{{ 'Edit user' if mode == 'edit' else 'New user' }}</h1></div>
+    {% include 'admin/_nav.html' %}
+    <div class="row"><div class="col-lg-6"><div class="card"><div class="card-body p-4">{{ render_form(form, button_map={'submit': 'primary'}) }}<a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary mt-2">Cancel</a></div></div></div></div>
+</section>
+{% endblock %}

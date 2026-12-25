@@ -1,0 +1,85 @@
+{% from 'bootstrap5/form.html' import render_form %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="theme-color" content="#141B41">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}SafeHer - Women Safety System{% endblock %}</title>
+    {{ bootstrap.load_css() }}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="{{ 'has-bottom-nav' if current_user.is_authenticated }}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% include 'navbar.html' %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="container pt-3 flash-wrap">
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <h4><i class="fa-solid fa-shield-heart" style="color: var(--pink);"></i> SafeHer</h4>
+                <p class="mb-2">Emergency SOS, trusted contacts, consented location sharing and incident reporting in one place.</p>
+                <p class="small mb-0"><strong>In danger? Call <a href="tel:112">112</a> first.</strong> This app notifies your own contacts; it does not contact the police or ambulance for you.</p>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="text-white">Explore</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li><a href="{{ url_for('resources') }}">Safety guide &amp; helplines</a></li>
+                    <li><a href="{{ url_for('about') }}">About</a></li>
+                    <li><a href="{{ url_for('contact') }}">Contact</a></li>
+                    <li><a href="{{ url_for('feedback') }}">Feedback</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-4">
+                <h6 class="text-white">Helplines (India)</h6>
+                <ul class="list-unstyled small mb-0">
+                    <li>Emergency: <a href="tel:112">112</a> &middot; Police: <a href="tel:100">100</a></li>
+                    <li>Women Helpline: <a href="tel:181">181</a> / <a href="tel:1091">1091</a></li>
+                    <li>Cyber Crime: <a href="tel:1930">1930</a></li>
+                </ul>
+            </div>
+        </div>
+        <p class="small mb-0 mt-4 text-center">&copy; 2026 SafeHer Women Safety System</p>
+    </div>
+</footer>
+
+<a href="tel:112" class="floating-call" title="Call 112"><i class="fa-solid fa-phone-volume"></i> 112</a>
+{% if current_user.is_authenticated %}
+<a href="{{ url_for('emergency') }}" class="floating-sos" title="Open SOS"><i class="fa-solid fa-triangle-exclamation"></i> SOS</a>
+{% set ep = request.endpoint or '' %}
+<nav class="bottom-nav" aria-label="Quick navigation">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}"><i class="fa-solid fa-house"></i>Home</a>
+    <a href="{{ url_for('contacts_list') }}" class="{{ 'active' if ep.startswith('contact') }}"><i class="fa-solid fa-address-book"></i>Contacts</a>
+    <a href="{{ url_for('emergency') }}" class="sos-tab" aria-label="SOS"><span class="bubble">SOS</span></a>
+    <a href="{{ url_for('location') }}" class="{{ 'active' if ep.startswith('location') }}"><i class="fa-solid fa-location-dot"></i>Location</a>
+    <a href="{{ url_for('reports') }}" class="{{ 'active' if ep.startswith('report') }}"><i class="fa-solid fa-flag"></i>Reports</a>
+</nav>
+{% endif %}
+{{ bootstrap.load_js() }}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

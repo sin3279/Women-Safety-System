@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'bootstrap5/pagination.html' import render_pagination %}
+{% from '_macros.html' import status_badge %}
+{% block title %}Delivery log - Admin{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Admin Panel</div><h1 class="section-title h2">Contact notification delivery</h1></div>
+    {% include 'admin/_nav.html' %}
+    <p class="small text-muted">Email (SMTP): <strong>{{ 'configured' if smtp_ok else 'NOT configured' }}</strong></p>
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-6 col-md-3"><select name="channel" class="form-select"><option value="">All channels</option><option value="email" {{ 'selected' if channel == 'email' }}>Email</option></select></div>
+        <div class="col-6 col-md-3"><select name="status" class="form-select"><option value="">All results</option>{% for s in ['sent','failed','not_configured'] %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ s.replace('_',' ')|capitalize }}</option>{% endfor %}</select></div>
+        <div class="col-12 col-md-2"><button class="btn btn-primary">Filter</button></div>
+    </form>
+    <div class="card p-0"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0"><thead><tr><th>Time</th><th>User</th><th>SOS</th><th>Contact</th><th>Channel</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+        {% for n in page.items %}<tr><td class="text-nowrap">{{ n.created_at|ist }}</td><td>{{ n.user.name }}</td><td>{% if n.request_id %}<a href="{{ url_for('admin_emergency_detail', request_id=n.request_id) }}">#{{ n.request_id }}</a>{% else %}–{% endif %}</td><td>{{ n.contact.name if n.contact else '–' }}<div class="small text-muted">{{ n.recipient }}</div></td><td>{{ n.channel|upper }}</td><td>{{ status_badge(n.status) }}</td><td class="small text-muted">{{ n.error_message or '' }}</td></tr>
+        {% else %}<tr><td colspan="7" class="text-center text-muted py-4">Nothing logged.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+    <div class="mt-3 d-flex justify-content-center">{{ render_pagination(page, endpoint='admin_notifications', channel=channel, status=status) }}</div>
+</section>
+{% endblock %}

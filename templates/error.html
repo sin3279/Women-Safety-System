@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-5 text-center">
+    <div class="display-1 brand-font">{{ code }}</div>
+    <h1 class="h3">{{ title }}</h1>
+    <p class="text-muted">{{ message }}</p>
+    <a href="{{ url_for('home') }}" class="btn btn-primary">Back to home</a>
+    <p class="mt-4 small">In danger? Call <a href="tel:112">112</a>.</p>
+</section>
+{% endblock %}

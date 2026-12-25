@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import delete_form, post_button %}
+{% block title %}Emergency contacts - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div><div class="section-eyebrow">Trusted people</div><h1 class="section-title h2 mb-0">Emergency contacts</h1></div>
+        {% if contacts|length < max_contacts %}<a href="{{ url_for('contact_new') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add contact</a>{% endif %}</div>
+    {% if not smtp_ok %}<div class="notice mb-3"><strong>Email is not configured on this server.</strong> Your contacts will not receive alerts until the administrator configures SMTP. Use <em>Send test</em> after setup.</div>{% endif %}
+    <div class="row g-3">
+        {% for c in contacts %}
+        <div class="col-md-6"><div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start"><div><h5 class="mb-0">{{ c.name }} {% if c.is_primary %}<span class="badge text-bg-warning">Primary</span>{% endif %}</h5><div class="text-muted small">{{ c.relationship_type }}</div></div></div>
+            <div class="mt-2"><i class="fa-solid fa-phone text-muted"></i> <a href="tel:{{ c.phone }}">{{ c.phone }}</a></div>
+            <div class="mb-3"><i class="fa-solid fa-envelope text-muted"></i> {{ c.email or 'Email address missing — edit this contact' }}</div>
+            <div class="d-flex flex-wrap gap-2 mt-auto">
+                <a href="{{ url_for('contact_edit', contact_id=c.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-pen"></i> Edit</a>
+                {{ post_button(url_for('contact_test', contact_id=c.id), 'Send test', 'fa-paper-plane', 'btn-sm btn-outline-primary', 'Send a test message to ' ~ c.name ~ '?') }}
+                {{ delete_form(url_for('contact_delete', contact_id=c.id), 'Delete this contact?') }}
+            </div>
+        </div></div>
+        {% else %}
+        <div class="col-12"><div class="card p-4 text-center"><p class="mb-2">You have not added any emergency contacts yet.</p><div><a href="{{ url_for('contact_new') }}" class="btn btn-primary">Add your first contact</a></div></div></div>
+        {% endfor %}
+    </div>
+    <p class="small text-muted mt-3">You can store up to {{ max_contacts }} contacts. Contacts are only messaged when you press SOS, share your location or send a test.</p>
+</section>
+{% endblock %}

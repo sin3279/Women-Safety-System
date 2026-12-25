@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, post_button %}
+{% block title %}SOS - SafeHer{% endblock %}
+{% block head %}<meta name="location-update-url" content="{{ url_for('location_update') }}">{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Emergency</div><h1 class="section-title h2">SOS</h1></div>
+
+    {% if active %}
+    <div class="card active-sos p-3 p-md-4 mb-4">
+        <h5 class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> SOS #{{ active.id }} is {{ active.status }}</h5>
+        <p class="mb-1">Started {{ active.created_at|ist }}. {% if active.has_location %}<a href="{{ active.maps_url }}" target="_blank" rel="noopener">Open location in Google Maps</a>{% else %}No location was available.{% endif %}</p>
+        {% if active.admin_note %}<p class="mb-2 small"><strong>Note from administrator:</strong> {{ active.admin_note }}</p>{% endif %}
+        {% if share %}<div id="autoTrack" hidden></div><p id="trackNote" class="small text-muted mb-2"><i class="fa-solid fa-location-crosshairs"></i> Live location sharing is on. Keep this page open so updates keep being sent.</p>{% endif %}
+        <div class="d-flex flex-wrap gap-2">
+            {{ post_button(url_for('emergency_status', request_id=active.id), "I am safe", 'fa-circle-check', 'btn-primary', 'Close this SOS and tell your contacts you are safe?', {'status': 'Resolved'}) }}
+            {{ post_button(url_for('emergency_status', request_id=active.id), "False alarm", 'fa-ban', 'btn-outline-secondary', 'Cancel this SOS as a false alarm?', {'status': 'Cancelled'}) }}
+            <a class="btn btn-outline-primary" href="{{ url_for('emergency_detail', request_id=active.id) }}">Details</a>
+            <a class="btn btn-danger" href="tel:112"><i class="fa-solid fa-phone"></i> Call 112</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card p-3 p-md-4">
+                <div class="sos-wrap">
+                    <button id="sosButton" class="sos-button" type="button" data-url="{{ url_for('emergency_trigger') }}" aria-label="Send SOS alert">SOS<small>Tap once</small></button>
+                </div>
+                <div id="countdownBox" class="countdown-box d-none mt-3" role="alert">
+                    <div>Sending SOS in</div><div id="countdownNum" class="countdown-num">5</div>
+                    <button id="cancelSos" type="button" class="btn btn-outline-secondary mt-2">Cancel</button>
+                </div>
+                <div id="sosResult" class="d-none mt-3" role="status" aria-live="polite"></div>
+                <hr>
+                <div class="mb-3">{{ form.message.label(class_='form-label') }}{{ form.message(class_='form-control') }}</div>
+                <div class="form-check mb-2">{{ form.share_live(class_='form-check-input') }}{{ form.share_live.label(class_='form-check-label') }}</div>
+                <p class="small text-muted mb-0">Pressing SOS shares your name, phone number and GPS position with your emergency contacts. With the box ticked they also get a live-location link for 6 hours, which you can stop at any time.</p>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            {% if contact_count == 0 %}<div class="notice mb-3"><strong>You have no emergency contacts.</strong> An SOS would be recorded but nobody would be notified. <a href="{{ url_for('contact_new') }}">Add a contact now</a>.</div>{% endif %}
+            {% if local_url %}<div class="notice mb-3"><strong>Heads up:</strong> this server's public URL is not set (it is localhost), so contacts cannot open live-location links. Set <code>APP_URL</code> to your public address.</div>{% endif %}
+            <div class="card p-3 p-md-4 mb-3">
+                <h5>What happens when you press SOS</h5>
+                <ol class="small text-muted mb-0">
+                    <li>A 5-second countdown starts. Tap Cancel to stop it.</li>
+                    <li>Your browser asks for your location. If you refuse or it is unavailable, the SOS is still recorded and marked "no location".</li>
+                    <li>Your contacts receive an email if SMTP is configured and their email addresses are valid. You will see how many were accepted, failed or could not be sent.</li>
+                    <li><strong>The police and ambulance are not contacted automatically. Call <a href="tel:112">112</a>.</strong></li>
+                </ol>
+            </div>
+            <div class="card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">Recent SOS</h5><a href="{{ url_for('emergency_history') }}" class="small">Full history</a></div>
+                {% for s in recent %}<a class="d-flex justify-content-between align-items-center py-2 border-top text-decoration-none" href="{{ url_for('emergency_detail', request_id=s.id) }}"><span>#{{ s.id }} &middot; {{ s.created_at|ist }}</span>{{ status_badge(s.status) }}</a>
+                {% else %}<p class="text-muted mb-0">Nothing yet.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tracker.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sos.js') }}"></script>
+{% endblock %}

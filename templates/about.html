@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}About - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center"><div class="col-lg-8">
+        <div class="section-eyebrow">About</div>
+        <h1 class="section-title">A safety tool that is honest about what it does</h1>
+        <p class="lead text-muted">SafeHer is a final-year BCA project: a web application for emergency SOS alerts, trusted contacts, consented live location sharing and incident reporting.</p>
+        <h5 class="mt-4">How it works</h5>
+        <ol class="text-muted">
+            <li>Create an account and add the people you trust as emergency contacts.</li>
+            <li>In an emergency press <strong>SOS</strong>. After a 5-second countdown (you can cancel) your location and message are saved and sent to your contacts by email.</li>
+            <li>You see the real delivery result for every message: <em>sent</em>, <em>failed</em> or <em>not configured</em>. Nothing is reported as sent unless the SMTP server accepted the email.</li>
+            <li>Mark yourself safe, or cancel a false alarm, and your contacts are told.</li>
+        </ol>
+        <div class="notice my-4"><strong>Important:</strong> SafeHer does not contact the police, ambulance or any emergency service on your behalf. Call <a href="tel:112">112</a> yourself. Location sharing needs your consent each time, and it only runs while the page is open on your phone.</div>
+        <h5>Technology</h5>
+        <p class="text-muted">Python, Flask, Flask-SQLAlchemy, Supabase PostgreSQL, Flask-Login, Flask-WTF, Bootstrap 5, Jinja2, JavaScript and Leaflet with OpenStreetMap.</p>
+    </div></div>
+</section>
+{% endblock %}

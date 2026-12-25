@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <div class="eyebrow mb-2">Women Safety System</div>
+                <h1>One tap to reach the people who <em>care</em> about you.</h1>
+                <p class="lead mt-3">Trigger an SOS with your live location, keep trusted contacts ready, share your journey only when you choose to, and report incidents with evidence.</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('emergency') }}" class="btn btn-sos-link btn-lg"><i class="fa-solid fa-triangle-exclamation"></i> Open SOS</a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-pink btn-lg">My dashboard</a>
+                    {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-pink btn-lg"><i class="fa-solid fa-user-plus"></i> Create free account</a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">Login</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-card">
+                    <div class="d-flex align-items-center gap-3 mb-3"><div class="num">112</div><div>India's national emergency number.<br><a href="tel:112" class="text-white fw-bold">Tap to call</a></div></div>
+                    <p class="small mb-0 text-white-50">SafeHer notifies <em>your</em> contacts and records what happened. It does not contact the police automatically, so always call 112 in danger.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="text-center mb-4"><div class="section-eyebrow">What you can do</div><h2 class="section-title">Built for the moments that matter</h2></div>
+    <div class="row g-3">
+        {% for icon, title, text in [
+            ('fa-triangle-exclamation', 'Emergency SOS', 'A 5-second cancellable countdown, then your GPS position and a message go to your emergency contacts by email.'),
+            ('fa-address-book', 'Trusted contacts', 'Save up to 10 contacts, choose a primary one and send a test message to confirm real delivery.'),
+            ('fa-location-dot', 'Consented live location', 'Share a live map link for 1 to 12 hours. You choose when it starts, and you can stop it any time.'),
+            ('fa-flag', 'Incident reports', 'Report harassment, stalking or threats with details, location and up to three photos, and track the status.'),
+            ('fa-clock-rotate-left', 'Emergency history', 'Review past SOS requests with timestamps, status, map location and who was notified.'),
+            ('fa-book-medical', 'Safety guide', 'Verified Indian helplines, safety tips, online safety and what to do after an incident.')] %}
+        <div class="col-sm-6 col-lg-4"><div class="card feature-card"><div class="feature-icon"><i class="fa-solid {{ icon }}"></i></div><h5>{{ title }}</h5><p class="text-muted mb-0">{{ text }}</p></div></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="container pb-4">
+    <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="section-title h3 mb-0">Helplines</h2><a href="{{ url_for('resources') }}">All helplines &amp; guides</a></div>
+    <div class="row g-3">
+        {% for h in helplines %}
+        <div class="col-6 col-lg-3"><a class="card helpline-card {{ 'primary' if h.primary }}" href="tel:{{ h.number }}"><span class="number">{{ h.number }}</span><span class="small fw-semibold">{{ h.name }}</span></a></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

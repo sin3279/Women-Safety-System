@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import stars %}
+{% block title %}Feedback - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Feedback</div><h1 class="section-title h2">Help us improve</h1></div>
+    <div class="row g-4">
+        <div class="col-lg-6"><div class="card"><div class="card-header modal-header"><h5 class="modal-title"><i class="fa-solid fa-comment-dots"></i> Share your experience</h5></div>
+            <div class="card-body p-4">{{ render_form(form, button_map={'submit': 'primary'}) }}</div></div></div>
+        <div class="col-lg-6"><h5>Recent feedback</h5>
+            {% for item in feedback_items %}<div class="card p-3 mb-2"><div class="d-flex justify-content-between"><strong>{{ item.name.split(' ')[0] }}</strong>{{ stars(item.rating) }}</div><div class="small text-muted">{{ item.category }} &middot; {{ item.created_at|ist('%d %b %Y') }}</div><p class="mb-0 mt-1">{{ item.feedback }}</p></div>
+            {% else %}<p class="text-muted">No feedback yet. Be the first.</p>{% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

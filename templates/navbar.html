@@ -1,0 +1,33 @@
+{% set ep = request.endpoint or '' %}
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('home') }}">
+            <span class="brand-badge"><i class="fa-solid fa-shield-heart"></i></span>SafeHer
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="navbarMenu">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                {% if current_user.is_authenticated %}
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('emergency') }}" href="{{ url_for('emergency') }}">SOS</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('contact') or ep == 'contacts_list' }}" href="{{ url_for('contacts_list') }}">Contacts</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('location') }}" href="{{ url_for('location') }}">Location</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('report') }}" href="{{ url_for('reports') }}">Reports</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'notifications' }}" href="{{ url_for('notifications') }}">Alerts{% if unread_count %}<span class="nav-badge">{{ unread_count }}</span>{% endif %}</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'resources' }}" href="{{ url_for('resources') }}">Safety Guide</a></li>
+                {% if current_user.is_admin %}<li class="nav-item ms-lg-2"><a class="btn btn-login mt-2 mt-lg-0" href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-user-shield"></i> Admin</a></li>{% endif %}
+                <li class="nav-item ms-lg-2"><a class="btn btn-login mt-2 mt-lg-0" href="{{ url_for('profile') }}"><i class="fa-solid fa-user"></i> {{ current_user.name.split(' ')[0] }}</a></li>
+                <li class="nav-item ms-lg-2"><form method="post" action="{{ url_for('logout') }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="btn btn-danger mt-2 mt-lg-0"><i class="fa-solid fa-right-from-bracket"></i> Logout</button></form></li>
+                {% else %}
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'home' }}" href="{{ url_for('home') }}">Home</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'resources' }}" href="{{ url_for('resources') }}">Safety Guide</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'about' }}" href="{{ url_for('about') }}">About</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'contact' }}" href="{{ url_for('contact') }}">Contact</a></li>
+                <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'feedback' }}" href="{{ url_for('feedback') }}">Feedback</a></li>
+                <li class="nav-item ms-lg-2"><a class="btn btn-login mt-2 mt-lg-0" href="{{ url_for('login') }}"><i class="fa-solid fa-arrow-right-to-bracket"></i> Login</a></li>
+                <li class="nav-item ms-lg-2"><a class="btn btn-pink mt-2 mt-lg-0" href="{{ url_for('register') }}"><i class="fa-solid fa-user-plus"></i> Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block title %}Dashboard - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Dashboard</div><h1 class="section-title h2">Hello, {{ current_user.name.split(' ')[0] }}</h1></div>
+
+    {% if active_sos %}
+    <div class="card active-sos p-3 mb-3"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><strong class="text-danger"><i class="fa-solid fa-triangle-exclamation"></i> SOS #{{ active_sos.id }} is {{ active_sos.status }}</strong><div class="small text-muted">Started {{ active_sos.created_at|ist }}</div></div>
+        <a href="{{ url_for('emergency') }}" class="btn btn-sos-link">Manage SOS</a></div></div>
+    {% endif %}
+    {% if contact_count == 0 %}
+    <div class="notice mb-3"><strong>Add an emergency contact.</strong> Without one, an SOS is recorded but nobody is notified. <a href="{{ url_for('contact_new') }}">Add contact</a></div>
+    {% endif %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('contacts_list') }}"><div class="card stat-card p-3"><small>Emergency contacts</small><strong>{{ contact_count }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('location') }}"><div class="card stat-card p-3"><small>Location sharing</small><strong class="h4 mb-0">{{ 'ON' if share else 'Off' }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('emergency_history') }}"><div class="card stat-card p-3 {{ 'alert-stat' if active_sos }}"><small>Active SOS</small><strong>{{ 1 if active_sos else 0 }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('notifications') }}"><div class="card stat-card p-3"><small>Unread alerts</small><strong>{{ unread_count }}</strong></div></a></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6"><div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">Recent SOS</h5><a href="{{ url_for('emergency_history') }}" class="small">History</a></div>
+            {% for s in recent_sos %}<a class="d-flex justify-content-between align-items-center py-2 border-top text-decoration-none" href="{{ url_for('emergency_detail', request_id=s.id) }}"><span>#{{ s.id }} &middot; {{ s.created_at|ist }}</span>{{ status_badge(s.status) }}</a>
+            {% else %}<p class="text-muted mb-0">No SOS requests yet.</p>{% endfor %}
+        </div></div>
+        <div class="col-lg-6"><div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">Recent reports</h5><a href="{{ url_for('report_new') }}" class="small">New report</a></div>
+            {% for r in recent_reports %}<a class="d-flex justify-content-between align-items-center py-2 border-top text-decoration-none" href="{{ url_for('report_detail', report_id=r.id) }}"><span>{{ r.title }}</span>{{ status_badge(r.status) }}</a>
+            {% else %}<p class="text-muted mb-0">No incident reports yet.</p>{% endfor %}
+        </div></div>
+    </div>
+</section>
+{% endblock %}

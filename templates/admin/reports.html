@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from 'bootstrap5/pagination.html' import render_pagination %}
+{% from '_macros.html' import status_badge, delete_form %}
+{% block title %}Reports - Admin{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Admin Panel</div><h1 class="section-title h2">Incident reports</h1></div>
+    {% include 'admin/_nav.html' %}
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-4"><input type="search" name="q" value="{{ search }}" class="form-control" placeholder="Search title, text, place or user"></div>
+        <div class="col-6 col-md-2"><select name="status" class="form-select"><option value="">All statuses</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select></div>
+        <div class="col-6 col-md-3"><select name="type" class="form-select"><option value="">All types</option>{% for t in types %}<option value="{{ t }}" {{ 'selected' if t == incident_type }}>{{ t }}</option>{% endfor %}</select></div>
+        <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-primary">Filter</button><a class="btn btn-outline-secondary" href="{{ url_for('admin_reports_export', q=search, status=status, type=incident_type) }}"><i class="fa-solid fa-file-csv"></i> CSV</a></div>
+    </form>
+    <div class="card p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+        <thead><tr><th>#</th><th>Reporter</th><th>Type</th><th>Title</th><th>Submitted</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+        {% for r in page.items %}
+        <tr><td><a href="{{ url_for('admin_report_detail', report_id=r.id) }}">#{{ r.id }}</a></td><td>{{ r.user.name }}</td><td>{{ r.incident_type }}</td><td>{{ r.title|truncate(45) }}</td><td class="text-nowrap">{{ r.created_at|ist }}</td><td>{{ status_badge(r.status) }}</td>
+            <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_report_detail', report_id=r.id) }}">Open</a> {{ delete_form(url_for('admin_report_delete', report_id=r.id), 'Delete this report and its images?') }}</td></tr>
+        {% else %}<tr><td colspan="7" class="text-center text-muted py-4">No reports found.</td></tr>{% endfor %}
+        </tbody></table></div></div>
+    <div class="mt-3 d-flex justify-content-center">{{ render_pagination(page, endpoint='admin_reports', q=search, status=status, type=incident_type) }}</div>
+</section>
+{% endblock %}

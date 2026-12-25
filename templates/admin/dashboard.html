@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block title %}Admin - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Admin Panel</div><h1 class="section-title h2">Overview</h1></div>
+    {% include 'admin/_nav.html' %}
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('admin_users') }}"><div class="card stat-card p-3"><small>Registered users</small><strong>{{ stats.users }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('admin_emergencies') }}"><div class="card stat-card p-3"><small>Emergency requests</small><strong>{{ stats.emergencies }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('admin_emergencies', status='Active') }}"><div class="card stat-card alert-stat p-3"><small>Active (open) emergencies</small><strong>{{ stats.active }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('admin_emergencies', status='Resolved') }}"><div class="card stat-card p-3"><small>Resolved</small><strong>{{ stats.resolved }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('admin_reports') }}"><div class="card stat-card p-3"><small>Incident reports</small><strong>{{ stats.reports }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('admin_reports', status='Submitted') }}"><div class="card stat-card p-3"><small>Pending reports</small><strong>{{ stats.pending }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><a class="card-link" href="{{ url_for('admin_feedback') }}"><div class="card stat-card p-3"><small>Feedback</small><strong>{{ stats.feedback }}</strong></div></a></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card p-3"><small>Average rating</small><strong>{{ '%.1f'|format(average_rating) if average_rating else '–' }}</strong></div></div>
+    </div>
+    <div class="row g-3">
+        <div class="col-lg-8"><div class="card p-3"><h5>Recent activity</h5>
+            {% for kind, item in activity %}
+            <a class="d-flex justify-content-between align-items-center py-2 border-top text-decoration-none" href="{{ url_for('admin_emergency_detail', request_id=item.id) if kind == 'SOS' else url_for('admin_report_detail', report_id=item.id) }}">
+                <span><span class="badge text-bg-{{ 'danger' if kind == 'SOS' else 'secondary' }}">{{ kind }}</span> #{{ item.id }} {{ item.user.name }}{% if kind == 'Report' %} - {{ item.title|truncate(40) }}{% endif %}<br><small class="text-muted">{{ item.created_at|ist }}</small></span>{{ status_badge(item.status) }}</a>
+            {% else %}<p class="text-muted mb-0">No activity yet.</p>{% endfor %}
+        </div></div>
+        <div class="col-lg-4"><div class="card p-3"><h5>Contact notification delivery</h5>
+            <ul class="list-unstyled mb-2">{% for st in ['sent', 'failed', 'not_configured'] %}<li class="d-flex justify-content-between py-1">{{ status_badge(st) }}<strong>{{ delivery.get(st, 0) }}</strong></li>{% endfor %}</ul>
+            <a href="{{ url_for('admin_notifications') }}" class="small">View delivery log</a></div></div>
+    </div>
+</section>
+{% endblock %}

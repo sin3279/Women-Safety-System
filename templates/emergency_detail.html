@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, post_button %}
+{% block title %}SOS #{{ item.id }} - SafeHer{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% if share and item.is_open %}<meta name="location-update-url" content="{{ url_for('location_update') }}">{% endif %}
+{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <a href="{{ url_for('emergency_history') }}" class="small">&larr; SOS history</a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mt-2"><h1 class="section-title h2 mb-0">SOS #{{ item.id }} {{ status_badge(item.status) }}</h1>
+        {% if item.is_open %}<div class="d-flex gap-2">
+            {{ post_button(url_for('emergency_status', request_id=item.id), "I am safe", 'fa-circle-check', 'btn-primary', 'Close this SOS and tell your contacts you are safe?', {'status': 'Resolved'}) }}
+            {{ post_button(url_for('emergency_status', request_id=item.id), "False alarm", 'fa-ban', 'btn-outline-secondary', 'Cancel this SOS as a false alarm?', {'status': 'Cancelled'}) }}</div>{% endif %}</div>
+    {% if share and item.is_open %}<div id="autoTrack" hidden></div><p id="trackNote" class="small text-muted"><i class="fa-solid fa-location-crosshairs"></i> Live location sharing is on. Keep this page open so updates keep being sent.</p>{% endif %}
+    <div class="row g-3">
+        <div class="col-lg-5"><div class="card p-3 h-100">
+            <dl class="mb-0">
+                <dt>Started</dt><dd>{{ item.created_at|ist }} IST</dd>
+                <dt>Closed</dt><dd>{{ item.resolved_at|ist if item.resolved_at else '–' }}</dd>
+                <dt>Message sent</dt><dd>{{ item.message }}</dd>
+                <dt>Location at SOS</dt><dd class="coords">{% if item.has_location %}{{ item.latitude|coord }}, {{ item.longitude|coord }}{% if item.accuracy_m %} (about {{ item.accuracy_m|round|int }} m){% endif %}<br><a href="{{ item.maps_url }}" target="_blank" rel="noopener">Open in Google Maps</a>{% else %}Not available (location permission denied or no GPS signal){% endif %}</dd>
+                {% if item.admin_note %}<dt>Administrator note</dt><dd>{{ item.admin_note }}</dd>{% endif %}
+            </dl>
+            <a class="btn btn-danger mt-2" href="tel:112"><i class="fa-solid fa-phone"></i> Call 112</a>
+        </div></div>
+        <div class="col-lg-7">
+            {% if item.locations %}<div id="detailMap" class="map-box tall" data-points='{{ points|tojson }}'></div>
+            {% else %}<div class="card p-4 text-center text-muted h-100">No location points were recorded for this SOS.</div>{% endif %}
+        </div>
+    </div>
+    <div class="card p-3 mt-3">
+        <h5>Who was notified</h5>
+        {% if deliveries %}<div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Time</th><th>Channel</th><th>Recipient</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+            {% for n in deliveries %}<tr><td class="text-nowrap">{{ n.created_at|ist }}</td><td>{{ n.channel|upper }}</td><td>{{ n.recipient }}</td><td>{{ status_badge(n.status) }}</td><td class="small text-muted">{{ n.error_message or '' }}</td></tr>{% endfor %}
+        </tbody></table></div>
+        <p class="small text-muted mt-2 mb-0">"Sent" means the SMTP server accepted the email, not that the contact received or read it.</p>
+        {% else %}<p class="text-muted mb-0">No email was sent for this SOS (no contacts, or email delivery is not configured).</p>{% endif %}
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% if share and item.is_open %}<script src="{{ url_for('static', filename='js/tracker.js') }}"></script>{% endif %}
+{% endblock %}

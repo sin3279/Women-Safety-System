@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block title %}{{ user.name }} - Admin{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Admin Panel</div><h1 class="section-title h2">{{ user.name }}</h1></div>
+    {% include 'admin/_nav.html' %}
+    <div class="row g-3">
+        <div class="col-lg-5"><div class="card p-3"><dl class="mb-2">
+            <dt>Email</dt><dd>{{ user.email }}</dd><dt>Phone</dt><dd>{{ user.phone }}</dd><dt>Address</dt><dd>{{ user.address or '–' }}</dd>
+            <dt>Role</dt><dd>{{ 'Admin' if user.is_admin else 'User' }}{{ '' if user.is_active else ' (disabled)' }}</dd>
+            <dt>Registered</dt><dd>{{ user.created_at|ist }}</dd><dt>Last login</dt><dd>{{ user.last_login_at|ist }}</dd></dl>
+            <a href="{{ url_for('admin_user_edit', user_id=user.id) }}" class="btn btn-outline-secondary btn-sm align-self-start">Edit user</a></div>
+            <div class="card p-3 mt-3"><h6>Emergency contacts ({{ user.contacts|length }})</h6>
+                {% for c in user.contacts %}<div class="small border-top py-1">{{ c.name }} ({{ c.relationship_type }}) - {{ c.phone }}{{ ' - primary' if c.is_primary }}</div>{% else %}<p class="text-muted small mb-0">None.</p>{% endfor %}</div></div>
+        <div class="col-lg-7">
+            <div class="card p-3 mb-3"><h6>SOS requests</h6>{% for s in emergencies %}<a class="d-flex justify-content-between border-top py-2 text-decoration-none" href="{{ url_for('admin_emergency_detail', request_id=s.id) }}"><span>#{{ s.id }} &middot; {{ s.created_at|ist }}</span>{{ status_badge(s.status) }}</a>{% else %}<p class="text-muted small mb-0">None.</p>{% endfor %}</div>
+            <div class="card p-3"><h6>Incident reports</h6>{% for r in user_reports %}<a class="d-flex justify-content-between border-top py-2 text-decoration-none" href="{{ url_for('admin_report_detail', report_id=r.id) }}"><span>#{{ r.id }} {{ r.title }}</span>{{ status_badge(r.status) }}</a>{% else %}<p class="text-muted small mb-0">None.</p>{% endfor %}</div>
+        </div>
+    </div>
+</section>
+{% endblock %}

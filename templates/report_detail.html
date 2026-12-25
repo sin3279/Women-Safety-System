@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge %}
+{% block title %}Report #{{ report.id }} - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <a href="{{ url_for('reports') }}" class="small">&larr; My reports</a>
+    <h1 class="section-title h2 mt-2">Report #{{ report.id }} {{ status_badge(report.status) }}</h1>
+    <div class="card p-3 p-md-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Type</dt><dd class="col-sm-9">{{ report.incident_type }}</dd>
+            <dt class="col-sm-3">Title</dt><dd class="col-sm-9">{{ report.title }}</dd>
+            <dt class="col-sm-3">When</dt><dd class="col-sm-9">{{ report.occurred_at|ist if report.occurred_at else 'Not given' }}</dd>
+            <dt class="col-sm-3">Where</dt><dd class="col-sm-9">{{ report.location_text }}{% if report.maps_url %} &middot; <a href="{{ report.maps_url }}" target="_blank" rel="noopener">Map</a>{% endif %}</dd>
+            <dt class="col-sm-3">Description</dt><dd class="col-sm-9" style="white-space: pre-wrap;">{{ report.description }}</dd>
+            <dt class="col-sm-3">Submitted</dt><dd class="col-sm-9">{{ report.created_at|ist }} IST</dd>
+            {% if report.admin_note %}<dt class="col-sm-3">Administrator note</dt><dd class="col-sm-9">{{ report.admin_note }}</dd>{% endif %}
+        </dl>
+        {% if report.images %}<h6 class="mt-3">Supporting images</h6><div class="row g-2">
+            {% for img in report.images %}<div class="col-6 col-md-4"><a href="{{ url_for('report_image', report_id=report.id, image_id=img.id) }}" target="_blank" rel="noopener"><img class="report-thumb" src="{{ url_for('report_image', report_id=report.id, image_id=img.id) }}" alt="{{ img.filename }}"></a></div>{% endfor %}</div>{% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} contact - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-5"><div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+    <div class="card"><div class="card-header modal-header"><h5 class="modal-title"><i class="fa-solid fa-address-book"></i> {{ 'Edit contact' if mode == 'edit' else 'Add emergency contact' }}</h5></div>
+        <div class="card-body p-4">{{ render_form(form, button_map={'submit': 'primary'}) }}
+            <a href="{{ url_for('contacts_list') }}" class="btn btn-outline-secondary mt-2">Cancel</a></div></div>
+</div></div></section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Safety Guide - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Emergency resources</div><h1 class="section-title h2">Helplines &amp; safety guide</h1></div>
+    <div class="notice mb-4">Dial <a href="tel:112"><strong>112</strong></a> for any emergency anywhere in India. Numbers below are national numbers. Availability and the service behind a number can differ by state.</div>
+    <div class="row g-3 mb-5">
+        {% for h in helplines %}
+        <div class="col-md-6 col-lg-4"><a class="card helpline-card {{ 'primary' if h.primary }}" href="tel:{{ h.number }}"><span class="number">{{ h.number }}</span><span><strong>{{ h.name }}</strong><br><span class="small {{ 'text-white-50' if h.primary else 'text-muted' }}">{{ h.info }}</span></span></a></div>
+        {% endfor %}
+    </div>
+    <div class="row g-3">
+        {% for group, items in guides.items() %}
+        <div class="col-md-6"><div class="card p-4 h-100"><h4 class="h5 mb-3">{{ group }}</h4>
+            {% for title, text in items %}<div class="mb-3"><strong>{{ title }}</strong><div class="text-muted">{{ text }}</div></div>{% endfor %}
+        </div></div>
+        {% endfor %}
+    </div>
+    <p class="text-muted small mt-4">Report cyber crime online at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a>.</p>
+</section>
+{% endblock %}

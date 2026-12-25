@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}New report - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5"><div class="row justify-content-center"><div class="col-lg-8">
+    <div class="card"><div class="card-header modal-header"><h5 class="modal-title"><i class="fa-solid fa-flag"></i> Report an incident</h5></div>
+        <div class="card-body p-4">
+            <div class="notice mb-3 small">If you are in danger right now, call <a href="tel:112"><strong>112</strong></a> or use <a href="{{ url_for('emergency') }}">SOS</a>. This form records the incident for you and the administrators; it does not notify the police.</div>
+            <div class="mb-3"><button type="button" id="useLocation" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-location-crosshairs"></i> Attach my current location</button><div id="useLocationNote" class="form-text">Optional. Only used if you tap the button.</div></div>
+            {{ render_form(form, enctype='multipart/form-data', button_map={'submit': 'primary'}) }}
+            <p class="small text-muted mt-2 mb-0">Up to {{ max_images }} images (JPG, PNG or WEBP, 5 MB each). Only you and administrators can see them.</p>
+        </div></div>
+</div></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/report.js') }}"></script>{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, post_button %}
+{% block title %}Alerts - SafeHer{% endblock %}
+{% block content %}
+<section class="container py-4 py-md-5">
+    <div class="mb-3"><div class="section-eyebrow">Alerts</div><h1 class="section-title h2">Alerts &amp; delivery status</h1></div>
+    <ul class="nav nav-pills admin-nav mb-3 flex-nowrap">
+        <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'inbox' }}" href="{{ url_for('notifications', tab='inbox') }}">Notifications</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'delivery' }}" href="{{ url_for('notifications', tab='delivery') }}">Contact delivery log</a></li>
+    </ul>
+    {% if tab == 'inbox' %}
+    <div class="d-flex gap-2 mb-3">
+        <form method="post" action="{{ url_for('notifications', tab='inbox') }}">{# marks nothing new: opening the inbox already marks as read #}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="clear_read"><button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i> Clear read</button></form>
+    </div>
+    <div class="card"><ul class="list-group list-group-flush">
+        {% for n in inbox %}<li class="list-group-item {{ 'bg-warning-subtle' if n.id in unread_ids }}"><strong>{{ n.title }}</strong> {% if n.id in unread_ids %}<span class="badge text-bg-warning">New</span>{% endif %}<div>{{ n.message }}</div><div class="small text-muted">{{ n.created_at|ist }} IST</div></li>
+        {% else %}<li class="list-group-item text-center text-muted py-4">No notifications.</li>{% endfor %}
+    </ul></div>
+    {% else %}
+    <p class="text-muted small">Every email attempt to your contacts is listed with its real result. <em>Not configured</em> means the server has no SMTP credentials, so nothing was sent. <em>Sent</em> means the SMTP server accepted it, not that it reached the inbox or was read.
+        {% if not smtp_ok %}<br><strong>Email: not configured.</strong>{% endif %}</p>
+    <div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Time</th><th>Message</th><th>Contact</th><th>Channel</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+        {% for d in delivery %}<tr><td class="text-nowrap">{{ d.created_at|ist }}</td><td>{{ d.title }}</td><td>{{ d.contact.name if d.contact else 'Deleted contact' }}<div class="small text-muted">{{ d.recipient }}</div></td><td>{{ d.channel|upper }}</td><td>{{ status_badge(d.status) }}</td><td class="small text-muted">{{ d.error_message or '' }}</td></tr>
+        {% else %}<tr><td colspan="6" class="text-center text-muted py-4">No messages have been sent yet.</td></tr>{% endfor %}
+    </tbody></table></div></div>
+    {% endif %}
+</section>
+{% endblock %}

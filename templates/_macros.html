@@ -1,0 +1,28 @@
+{% macro status_badge(status) %}
+{% set colors = {
+    'Active': 'danger', 'Acknowledged': 'warning', 'Resolved': 'success', 'Cancelled': 'secondary',
+    'Submitted': 'secondary', 'Under Review': 'info', 'Action Taken': 'primary', 'Rejected': 'dark',
+    'sent': 'success', 'failed': 'danger', 'not_configured': 'secondary', 'pending': 'warning'} %}
+<span class="badge text-bg-{{ colors.get(status, 'secondary') }}">{{ status.replace('_', ' ')|capitalize if status in ('sent','failed','not_configured','pending') else status }}</span>
+{% endmacro %}
+
+{% macro delete_form(action, message, label='Delete') %}
+<form method="post" action="{{ action }}" class="d-inline" data-confirm="{{ message }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i> {{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro post_button(action, label, icon='', cls='btn-outline-primary', confirm='', fields={}) %}
+<form method="post" action="{{ action }}" class="d-inline" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for name, value in fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <button type="submit" class="btn {{ cls }}">{% if icon %}<i class="fa-solid {{ icon }}"></i> {% endif %}{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro stars(n) %}<span class="rating-stars" aria-label="{{ n }} out of 5">{{ '★' * n }}{{ '☆' * (5 - n) }}</span>{% endmacro %}
+
+{% macro page_head(eyebrow, title) %}
+<div class="mb-3"><div class="section-eyebrow">{{ eyebrow }}</div><h1 class="section-title h2">{{ title }}</h1></div>
+{% endmacro %}
